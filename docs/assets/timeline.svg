@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect x="0.5" y="0.5" width="999" height="299" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="500.0" y="38" text-anchor="middle" font-size="19" font-weight="600" fill="#1f2328">A typical session</text>
+<rect x="60" y="170" width="210" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="165.0" y="189" text-anchor="middle" font-size="12" fill="#57606a">normal alerts</text>
+<rect x="270" y="170" width="310" height="28" fill="#fff1e5" stroke="#fb8f44"/>
+<text x="425.0" y="189" text-anchor="middle" font-size="12" fill="#953800">Computer Work</text>
+<rect x="580" y="170" width="180" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="670.0" y="189" text-anchor="middle" font-size="12" fill="#57606a">normal alerts</text>
+<rect x="760" y="170" width="100" height="28" fill="#fff1e5" stroke="#fb8f44"/>
+<text x="810.0" y="189" text-anchor="middle" font-size="12" fill="#953800">Computer Work</text>
+<rect x="860" y="170" width="110" height="28" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="915.0" y="189" text-anchor="middle" font-size="12" fill="#57606a">normal alerts</text>
+<text x="58" y="158" font-size="12" font-weight="600" fill="#1f2328">iPhone Focus</text>
+<path d="M150,78 L150,170" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="150" cy="78" r="4" fill="#57606a"/>
+<text x="150" y="68" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2328">unlock</text>
+<path d="M490,78 L490,170" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="490" cy="78" r="4" fill="#57606a"/>
+<text x="490" y="68" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2328">lock screen</text>
+<path d="M650,78 L650,170" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="650" cy="78" r="4" fill="#57606a"/>
+<text x="650" y="68" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2328">unlock</text>
+<path d="M860,78 L860,170" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="3 3"/>
+<circle cx="860" cy="78" r="4" fill="#57606a"/>
+<text x="860" y="68" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1f2328">close lid</text>
+<text x="58" y="104" font-size="12" font-weight="600" fill="#1f2328">Mac</text>
+<path d="M154,140 L268,140" stroke="#57606a" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="210.0" y="132" text-anchor="middle" font-size="12" fill="#57606a">20 s</text>
+<path d="M494,140 L578,140" stroke="#57606a" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="535.0" y="132" text-anchor="middle" font-size="12" fill="#57606a">10 s</text>
+<path d="M654,140 L758,140" stroke="#57606a" stroke-width="1.4" marker-end="url(#a)"/>
+<text x="705.0" y="132" text-anchor="middle" font-size="12" fill="#57606a">20 s</text>
+<text x="860" y="132" text-anchor="middle" font-size="12" fill="#cf222e">at once</text>
+<text x="500" y="236" text-anchor="middle" font-size="12.5" fill="#57606a">Lock and come back within 10 seconds, and the iPhone does not change. Leave within 20 seconds of unlocking, and nothing is sent.</text>
+<text x="500" y="262" text-anchor="middle" font-size="12.5" fill="#57606a">Turning the display off works like locking: OFF after 10 seconds, while the Mac keeps running.</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" font-family="-apple-system, BlinkMacSystemFont, &#x27;PingFang SC&#x27;, &#x27;Hiragino Sans GB&#x27;, &#x27;Microsoft YaHei&#x27;, &#x27;Segoe UI&#x27;, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect x="0.5" y="0.5" width="999" height="329" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="500.0" y="38" text-anchor="middle" font-size="19" font-weight="600" fill="#1f2328">iPhone 如何知道你正在用 Mac</text>
+<rect x="30" y="80" width="210" height="118" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="135.0" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#57606a">Mac</text>
+<text x="135.0" y="126" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">office-focus-listener</text>
+<text x="135.0" y="148" text-anchor="middle" font-size="12" fill="#57606a">监听锁屏、息屏、</text>
+<text x="135.0" y="166" text-anchor="middle" font-size="12" fill="#57606a">开合盖和睡眠事件</text>
+<rect x="280" y="80" width="200" height="118" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="380.0" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#57606a">Bark 服务器</text>
+<text x="380.0" y="126" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">api.day.app</text>
+<text x="380.0" y="148" text-anchor="middle" font-size="12" fill="#57606a">passive 推送：</text>
+<text x="380.0" y="166" text-anchor="middle" font-size="12" fill="#57606a">不响铃、不亮屏</text>
+<rect x="520" y="80" width="210" height="118" rx="8" fill="#fff1e5" stroke="#fb8f44" stroke-width="1.5"/>
+<text x="625.0" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#57606a">iPhone · 快捷指令</text>
+<text x="625.0" y="126" text-anchor="middle" font-size="15" font-weight="600" fill="#953800">「通知」自动化</text>
+<text x="625.0" y="148" text-anchor="middle" font-size="12" fill="#57606a">Bark 信息包含</text>
+<text x="625.0" y="166" text-anchor="middle" font-size="12" fill="#57606a">OFFICE_ON / OFFICE_OFF</text>
+<rect x="770" y="80" width="200" height="118" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.5"/>
+<text x="870.0" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#57606a">iPhone · 专注模式</text>
+<text x="870.0" y="126" text-anchor="middle" font-size="15" font-weight="600" fill="#0a3069">电脑办公</text>
+<text x="870.0" y="148" text-anchor="middle" font-size="12" fill="#57606a">iPhone 锁定时</text>
+<text x="870.0" y="166" text-anchor="middle" font-size="12" fill="#57606a">微信、QQ 静音</text>
+<path d="M243,139 L277,139" stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M483,139 L517,139" stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M733,139 L767,139" stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="260" y="220" text-anchor="middle" font-size="12" fill="#57606a">OFFICE_ON / OFFICE_OFF</text>
+<text x="500" y="220" text-anchor="middle" font-size="12" fill="#57606a">静默推送</text>
+<rect x="30" y="238" width="940" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="500" y="265" text-anchor="middle" font-size="13" fill="#1f2328"><tspan font-weight="600">规则：</tspan>只有 Mac 开着盖、亮着屏、已解锁时，手机才处于「电脑办公」</text>
+<text x="500" y="312" text-anchor="middle" font-size="12" fill="#57606a">Mac 关闭了专注模式的「在设备之间共享」，所以 Mac 上的微信、QQ 横幅不受影响。</text>
+</svg>

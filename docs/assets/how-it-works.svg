@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" font-family="-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#57606a"/></marker></defs>
+<rect x="0.5" y="0.5" width="999" height="329" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="500.0" y="38" text-anchor="middle" font-size="19" font-weight="600" fill="#1f2328">How the iPhone learns that you are at the Mac</text>
+<rect x="30" y="80" width="210" height="118" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="135.0" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#57606a">Mac</text>
+<text x="135.0" y="126" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">office-focus-listener</text>
+<text x="135.0" y="148" text-anchor="middle" font-size="12" fill="#57606a">lock, display, lid</text>
+<text x="135.0" y="166" text-anchor="middle" font-size="12" fill="#57606a">and sleep events</text>
+<rect x="280" y="80" width="200" height="118" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+<text x="380.0" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#57606a">Bark server</text>
+<text x="380.0" y="126" text-anchor="middle" font-size="15" font-weight="600" fill="#1f2328">api.day.app</text>
+<text x="380.0" y="148" text-anchor="middle" font-size="12" fill="#57606a">passive push:</text>
+<text x="380.0" y="166" text-anchor="middle" font-size="12" fill="#57606a">no sound, no screen</text>
+<rect x="520" y="80" width="210" height="118" rx="8" fill="#fff1e5" stroke="#fb8f44" stroke-width="1.5"/>
+<text x="625.0" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#57606a">iPhone · Shortcuts</text>
+<text x="625.0" y="126" text-anchor="middle" font-size="15" font-weight="600" fill="#953800">Notification automation</text>
+<text x="625.0" y="148" text-anchor="middle" font-size="12" fill="#57606a">Bark message contains</text>
+<text x="625.0" y="166" text-anchor="middle" font-size="12" fill="#57606a">OFFICE_ON / OFFICE_OFF</text>
+<rect x="770" y="80" width="200" height="118" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="1.5"/>
+<text x="870.0" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="#57606a">iPhone · Focus</text>
+<text x="870.0" y="126" text-anchor="middle" font-size="15" font-weight="600" fill="#0a3069">Computer Work</text>
+<text x="870.0" y="148" text-anchor="middle" font-size="12" fill="#57606a">WeChat and QQ silent</text>
+<text x="870.0" y="166" text-anchor="middle" font-size="12" fill="#57606a">while the iPhone is locked</text>
+<path d="M243,139 L277,139" stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M483,139 L517,139" stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M733,139 L767,139" stroke="#57606a" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<text x="260" y="220" text-anchor="middle" font-size="12" fill="#57606a">OFFICE_ON / OFFICE_OFF</text>
+<text x="500" y="220" text-anchor="middle" font-size="12" fill="#57606a">silent push</text>
+<rect x="30" y="238" width="940" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="500" y="265" text-anchor="middle" font-size="13" fill="#1f2328"><tspan font-weight="600">Rule: </tspan>Computer Work is on only while the lid is open, the display is on and the Mac is unlocked</text>
+<text x="500" y="312" text-anchor="middle" font-size="12" fill="#57606a">Focus sharing is off on the Mac, so the Mac keeps its own WeChat and QQ banners.</text>
+</svg>

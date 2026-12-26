@@ -2,6 +2,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #import <IOKit/IOKitLib.h>
 #import <IOKit/pwr_mgt/IOPM.h>
+#import <Network/Network.h>
 #import <Security/Security.h>
 #import <os/log.h>
 
@@ -13,9 +14,15 @@ static NSTimer *pendingChange;
 static NSString *deviceKey;
 static NSURLSession *bark;
 static NSNumber *accepted;
-static BOOL sending, stopping;
-static NSUInteger attempts;
+static NSURLSessionDataTask *inFlight;
+static NSNumber *inFlightTarget;
+static uint64_t requestGen;
+static BOOL stopping;
+static NSUInteger attempts, recoveryRounds;
 static NSTimer *retry;
+static nw_path_monitor_t pathMonitor;
+static nw_path_status_t lastPathStatus = nw_path_status_invalid;
+static CFAbsoluteTime lastRecoveryRetry;
 static dispatch_source_t interruptSignal, terminateSignal;
 static BOOL loginAgent;
 
@@ -56,9 +63,17 @@ static BOOL eligible(void) {
     return lidOpen.boolValue && displayAwake.boolValue && unlocked.boolValue;
 }
 
+static void cancelInFlight(void) {
+    if (!inFlight) return;
+    ++requestGen;
+    [inFlight cancel];
+    inFlight = nil;
+    inFlightTarget = nil;
+}
+
 static void deliver(void) {
     NSNumber *target = @(officeOn);
-    if (!bark || sending || retry) return;
+    if (!bark || inFlight || retry) return;
     if ([target isEqual:accepted]) {
         if (stopping) CFRunLoopStop(CFRunLoopGetMain());
         return;
@@ -66,26 +81,32 @@ static void deliver(void) {
     NSString *body = officeOn ? @"OFFICE_ON" : @"OFFICE_OFF";
     NSMutableURLRequest *req = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:@"https://api.day.app/push"]];
     req.HTTPMethod = @"POST";
+    if (stopping) req.timeoutInterval = 3;
     [req setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
     req.HTTPBody = [NSJSONSerialization dataWithJSONObject:@{@"device_key":deviceKey, @"body":body, @"level":@"passive"}
                                                   options:0 error:nil];
-    sending = YES;
+    uint64_t gen = ++requestGen;
+    inFlightTarget = target;
     ++attempts;
     record([@"SEND " stringByAppendingString:body]);
-    [[bark dataTaskWithRequest:req completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+    inFlight = [bark dataTaskWithRequest:req completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         NSInteger status = [(NSHTTPURLResponse *)response statusCode];
         id payload = data.length ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
         NSInteger code = [payload isKindOfClass:NSDictionary.class] ? [payload[@"code"] integerValue] : 0;
         dispatch_async(dispatch_get_main_queue(), ^{
-            sending = NO;
+            if (gen != requestGen) return;
+            inFlight = nil;
+            inFlightTarget = nil;
             BOOL ok = !error && status == 200 && code == 200;
             accepted = ok ? target : nil;
             record([NSString stringWithFormat:@"%@ %@ HTTP=%ld Bark=%ld network=%ld",
                 ok ? @"ACCEPTED" : @"FAILED", body, (long)status, (long)code, (long)error.code]);
+            static const NSTimeInterval backoff[] = {2, 4, 8, 16, 30};
+            static const NSUInteger maxBackoffs = sizeof(backoff) / sizeof(backoff[0]);
             if (ok || officeOn != target.boolValue) {
                 deliver();
-            } else if (attempts < 3 && (error || status == 429 || status >= 500)) {
-                retry = [NSTimer scheduledTimerWithTimeInterval:attempts * 2 repeats:NO block:^(NSTimer *timer) {
+            } else if (!stopping && attempts > 0 && attempts <= maxBackoffs && (error || status == 429 || status >= 500)) {
+                retry = [NSTimer scheduledTimerWithTimeInterval:backoff[attempts - 1] repeats:NO block:^(NSTimer *timer) {
                     retry = nil;
                     deliver();
                 }];
@@ -93,14 +114,36 @@ static void deliver(void) {
                 CFRunLoopStop(CFRunLoopGetMain());
             }
         });
-    }] resume];
+    }];
+    [inFlight resume];
+}
+
+static void retryIfNeeded(BOOL fromNetwork, BOOL cameOnline) {
+    if (stopping || !bark || inFlight) return;
+    if ([@(officeOn) isEqual:accepted]) return;
+    if (retry && !cameOnline) return;
+    if (fromNetwork) {
+        CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+        if (recoveryRounds >= 2 || now - lastRecoveryRetry < 15.0) return;
+        ++recoveryRounds;
+        lastRecoveryRetry = now;
+    }
+    [retry invalidate];
+    retry = nil;
+    attempts = 0;
+    deliver();
 }
 
 static void setOffice(BOOL on) {
     officeOn = on;
-    attempts = 0;
+    recoveryRounds = 0;
     [retry invalidate];
     retry = nil;
+    if (inFlight) {
+        if ([inFlightTarget isEqual:@(on)]) return;
+        cancelInFlight();
+    }
+    attempts = 0;
     if (bark) deliver();
     else record(on ? @"DRY OFFICE_ON" : @"DRY OFFICE_OFF");
 }
@@ -113,6 +156,10 @@ static dispatch_source_t observeStop(int signo) {
         stopping = YES;
         [pendingChange invalidate];
         pendingChange = nil;
+        if (pathMonitor) {
+            nw_path_monitor_cancel(pathMonitor);
+            pathMonitor = nil;
+        }
         record(@"STOP restoring OFF");
         setOffice(NO);
     });
@@ -132,7 +179,12 @@ static void evaluate(NSString *event) {
             pendingChange = nil;
             record(@"CANCEL pending change");
         }
-        if (immediateOff && officeOn) setOffice(NO);
+        if (immediateOff) {
+            if (officeOn) setOffice(NO);
+            else retryIfNeeded(NO, NO);
+        } else {
+            retryIfNeeded(NO, NO);
+        }
         return;
     }
     if (pendingChange) return;  // Lock and display sleep can arrive together.
@@ -177,19 +229,36 @@ static void lidChanged(void *context, io_service_t service, natural_t type, void
     NSString *name = note.name;
     if ([name isEqual:@"com.apple.screenIsLocked"]) unlocked = @NO;
     else if ([name isEqual:@"com.apple.screenIsUnlocked"]) {
+        BOOL wasAwake = displayAwake.boolValue;
         snapshot();
         unlocked = @YES;
+        if (wasAwake) displayAwake = @YES;
     }
     else if ([name isEqual:NSWorkspaceScreensDidSleepNotification] ||
              [name isEqual:NSWorkspaceWillSleepNotification]) displayAwake = @NO;
     else if ([name isEqual:NSWorkspaceScreensDidWakeNotification]) {
+        BOOL wasUnlocked = unlocked.boolValue;
         snapshot();
         displayAwake = @YES;
+        if (wasUnlocked) unlocked = @YES;
     }
     else if ([name isEqual:NSWorkspaceDidWakeNotification]) snapshot();
     evaluate(name);
 }
 @end
+
+static void startPathMonitor(void) {
+    pathMonitor = nw_path_monitor_create();
+    nw_path_monitor_set_queue(pathMonitor, dispatch_get_main_queue());
+    nw_path_monitor_set_update_handler(pathMonitor, ^(nw_path_t path) {
+        nw_path_status_t status = nw_path_get_status(path);
+        nw_path_status_t prev = lastPathStatus;
+        lastPathStatus = status;
+        if (status != nw_path_status_satisfied || prev == nw_path_status_invalid) return;
+        retryIfNeeded(YES, prev != nw_path_status_satisfied);
+    });
+    nw_path_monitor_start(pathMonitor);
+}
 
 int main(int argc, const char *argv[]) {
     @autoreleasepool {
@@ -216,10 +285,11 @@ int main(int argc, const char *argv[]) {
                 return status == errSecSuccess ? 0 : 1;
             }
             NSURLSessionConfiguration *config = NSURLSessionConfiguration.ephemeralSessionConfiguration;
-            config.timeoutIntervalForRequest = 6;
-            config.timeoutIntervalForResource = 8;
+            config.timeoutIntervalForRequest = 10;
+            config.timeoutIntervalForResource = 15;
             bark = [NSURLSession sessionWithConfiguration:config];
             accepted = loginAgent ? nil : @NO;
+            startPathMonitor();
             interruptSignal = observeStop(SIGINT);
             terminateSignal = observeStop(SIGTERM);
         }
@@ -241,7 +311,6 @@ int main(int argc, const char *argv[]) {
             [NSWorkspace.sharedWorkspace.notificationCenter addObserver:observer selector:@selector(changed:) name:name object:nil];
         snapshot();
         evaluate(@"READY");
-        if (loginAgent && !eligible()) deliver();
         CFRunLoopRun();
     }
     return 0;

@@ -184,10 +184,10 @@ The listener itself never prevents sleep and sets no wake timers. When the Mac s
 
 ## Delivery and failures
 
-- **Latest state only.** Only one push is in flight at a time. If the state changes while a push is being sent, the next push carries the newest state, so you never get a backlog of stale switches.
-- **Retries.** On a network error, HTTP 429 or a 5xx response it retries after 2 and 4 seconds, three attempts in all, then waits for the next state change.
+- **Latest state only.** Only one push is in flight at a time. If the state flips while a push is being sent, that push is cancelled and the newest state goes out at once, so you never get a backlog of stale switches.
+- **Retries.** On a network error, HTTP 429 or a 5xx response it retries after 2, 4, 8, 16 and 30 seconds, six attempts in all. If the network comes back during the wait, it retries at once. After the last attempt it tries again when the network comes back (at most twice per state change, at least 15 seconds apart) or at the next lock, unlock, display or lid event.
 - **No duplicate pushes.** Locking, display sleep and lid close in a row produce one `OFFICE_OFF`.
-- **At login** it sends `OFFICE_OFF` if you are not at the Mac. **When stopped** (logout, `uninstall.sh`) it sends `OFFICE_OFF` before exiting.
+- **At login** it sends `OFFICE_OFF` if you are not at the Mac. **When stopped** (logout, `uninstall.sh`) it makes one quick attempt (3-second timeout) to send `OFFICE_OFF` before exiting.
 
 ## Resource use
 
@@ -212,7 +212,7 @@ There is no polling: between events the process is idle. These figures are for t
 ## Limitations
 
 - **Walking away from an unlocked Mac.** If the lid stays open, the display stays on and the Mac stays unlocked, the iPhone stays quiet until the display turns off. This is deliberate: "no input for a few minutes" would also fire while you read or watch a video.
-- **It needs the network and Bark's server.** If a push cannot be delivered after three tries, the iPhone keeps its last state until the next change.
+- **It needs the network and Bark's server.** If every attempt fails, the iPhone keeps its last state until the network comes back or the Mac's state changes again.
 - **The iPhone is not checked.** The `OFFICE_OFF` automation turns Computer Work off even if you had turned it on by hand.
 - **Focus sharing must stay off on the Mac** (step 3), so the Mac's Focus no longer follows the iPhone.
 - **Bark's server is fixed** in the source (`https://api.day.app/push`). To use a self-hosted Bark server, change that URL and reinstall.
